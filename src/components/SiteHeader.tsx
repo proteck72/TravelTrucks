@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -8,11 +9,17 @@ export default function SiteHeader() {
   const isCatalog = pathname.startsWith("/catalog");
 
   return (
-    <header className={`site-header${isCatalog ? " site-header-catalog" : ""}`}>
+    <header className="site-header">
       <div className="header-inner">
-        <Link aria-label="TravelTrucks home" className="brand" href="/">
-          <span className="brand-primary">Travel</span>
-          <span className="brand-secondary">Trucks</span>
+        <Link className="brand" href="/">
+          <Image
+            alt="TravelTrucks"
+            height={15}
+            priority
+            src="/logo.svg"
+            unoptimized
+            width={136}
+          />
         </Link>
         <nav aria-label="Main navigation" className="main-nav">
           <Link aria-current={!isCatalog ? "page" : undefined} href="/">

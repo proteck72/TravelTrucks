@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { FiMapPin, FiStar } from "react-icons/fi";
+import { BsMap, BsStarFill } from "react-icons/bs";
 import BookingForm from "@/components/BookingForm";
 import CamperFeatureBadge from "@/components/CamperFeatureBadge";
 import CamperGallery from "@/components/CamperGallery";
 import { getCamper, getCamperReviews } from "@/lib/api";
+import {
+  formatLocation,
+  formatMeasure,
+  formatPrice,
+  getFeatureLabel,
+} from "@/lib/format";
 import type { CamperDetails, CamperReview } from "@/lib/types";
-
-function titleCase(value: string) {
-  return value.replaceAll("_", " ");
-}
 
 function compactDescription(description: string) {
   const words = description.trim().split(/\s+/);
@@ -58,15 +60,17 @@ export async function generateMetadata({
 
 function RatingStars({ rating }: { rating: number }) {
   return (
-    <span className="rating-stars" aria-label={`${rating} out of 5 stars`}>
+    <span
+      aria-label={`${rating} out of 5 stars`}
+      className="rating-stars"
+      role="img"
+    >
       {Array.from({ length: 5 }, (_, index) => (
-        <span
+        <BsStarFill
           aria-hidden="true"
-          className={index < Math.round(rating) ? "star-filled" : ""}
+          className={index < Math.round(rating) ? "star-filled" : undefined}
           key={index}
-        >
-          ★
-        </span>
+        />
       ))}
     </span>
   );
@@ -75,24 +79,18 @@ function RatingStars({ rating }: { rating: number }) {
 function ReviewCard({ review }: { review: CamperReview }) {
   const initial = review.reviewer_name.trim().charAt(0).toUpperCase();
   return (
-    <article className="review-card">
-      <div className="review-avatar" aria-hidden="true">{initial}</div>
-      <div className="review-body">
-        <div className="review-heading">
-          <div>
-            <h3>{review.reviewer_name}</h3>
-            <RatingStars rating={review.reviewer_rating} />
-          </div>
-          <span className="review-date">
-            {new Intl.DateTimeFormat("en", {
-              month: "short",
-              year: "numeric",
-            }).format(new Date(review.createdAt))}
-          </span>
+    <li className="review-card">
+      <div className="review-heading">
+        <span className="review-avatar" aria-hidden="true">
+          {initial}
+        </span>
+        <div>
+          <h3>{review.reviewer_name}</h3>
+          <RatingStars rating={review.reviewer_rating} />
         </div>
-        <p>{review.comment}</p>
       </div>
-    </article>
+      <p className="review-text">{review.comment}</p>
+    </li>
   );
 }
 
@@ -104,26 +102,24 @@ function CamperSpecifications({ camper }: { camper: CamperDetails }) {
     camper.form,
   ];
   const specs = [
-    ["Form", titleCase(camper.form)],
-    ["Length", camper.length],
-    ["Width", camper.width],
-    ["Height", camper.height],
-    ["Tank", camper.tank],
-    ["Consumption", camper.consumption],
+    ["Form", getFeatureLabel(camper.form)],
+    ["Length", formatMeasure(camper.length)],
+    ["Width", formatMeasure(camper.width)],
+    ["Height", formatMeasure(camper.height)],
+    ["Tank", formatMeasure(camper.tank)],
+    ["Consumption", formatMeasure(camper.consumption)],
   ];
 
   return (
-    <section className="specs-section">
+    <section className="details-card specs-section">
       <h2>Vehicle details</h2>
-      <div className="detail-feature-list">
+      <ul className="feature-list detail-feature-list">
         {features.map((feature) => (
-          <CamperFeatureBadge
-            feature={feature}
-            key={feature}
-            variant="detail"
-          />
+          <li key={feature}>
+            <CamperFeatureBadge feature={feature} />
+          </li>
         ))}
-      </div>
+      </ul>
       <dl className="specs-list">
         {specs.map(([label, value]) => (
           <div className="spec-row" key={label}>
@@ -152,37 +148,35 @@ export default async function CamperDetailsPage({
           gallery={camper.gallery}
           name={camper.name}
         />
-        <section className="details-info" aria-label={`${camper.name} details`}>
-          <header className="details-heading">
+        <div className="details-info">
+          <section className="details-card details-heading">
             <h1>{camper.name}</h1>
-            <div className="details-meta">
-              <span className="detail-rating">
-                <FiStar aria-hidden="true" />
-                {camper.rating} ({camper.totalReviews} Reviews)
+            <div className="camper-meta">
+              <span>
+                <BsStarFill aria-hidden="true" className="rating-icon" />
+                {camper.rating}({camper.totalReviews} Reviews)
               </span>
               <span>
-                <FiMapPin aria-hidden="true" />
-                {camper.location}
+                <BsMap aria-hidden="true" />
+                {formatLocation(camper.location)}
               </span>
             </div>
-            <p className="details-price">${camper.price.toLocaleString("en-US")}</p>
-            <p className="details-description">
-              {camper.description}
-            </p>
-          </header>
+            <p className="details-price">{formatPrice(camper.price)}</p>
+            <p className="details-description">{camper.description}</p>
+          </section>
           <CamperSpecifications camper={camper} />
-        </section>
+        </div>
       </div>
 
       <div className="details-lower">
-        <section className="reviews-section">
-          <h2>Reviews</h2>
+        <section className="reviews-section" aria-labelledby="reviews-title">
+          <h2 id="reviews-title">Reviews</h2>
           {reviews.length > 0 ? (
-            <div className="review-list">
+            <ul className="review-list">
               {reviews.map((review) => (
                 <ReviewCard key={review.id} review={review} />
               ))}
-            </div>
+            </ul>
           ) : (
             <p className="muted-copy">No reviews yet.</p>
           )}

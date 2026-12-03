@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { FiMapPin, FiStar } from "react-icons/fi";
+import { BsCarFrontFill, BsDiagram3, BsFuelPump, BsMap, BsStarFill } from "react-icons/bs";
 import CamperFeatureBadge from "@/components/CamperFeatureBadge";
+import { formatLocation, formatPrice } from "@/lib/format";
 import type { Camper } from "@/lib/types";
 
 export default function CamperCard({
@@ -11,8 +12,14 @@ export default function CamperCard({
   camper: Camper;
   eagerLoadImage?: boolean;
 }) {
+  const badges = [
+    { feature: camper.engine, icon: BsFuelPump },
+    { feature: camper.transmission, icon: BsDiagram3 },
+    { feature: camper.form, icon: BsCarFrontFill },
+  ];
+
   return (
-    <article className="camper-card">
+    <div className="camper-card">
       <Link
         aria-label={`View ${camper.name} details in a new tab`}
         className="card-image-link"
@@ -26,34 +33,33 @@ export default function CamperCard({
           src={camper.coverImage}
           fill
           loading={eagerLoadImage ? "eager" : "lazy"}
-          sizes="(max-width: 760px) 100vw, 220px"
+          sizes="(max-width: 760px) 100vw, 219px"
           unoptimized
         />
       </Link>
       <div className="card-content">
         <div className="card-heading">
           <h2>{camper.name}</h2>
-          <p className="price">
-            ${camper.price.toLocaleString("en-US")}
-          </p>
+          <p className="price">{formatPrice(camper.price)}</p>
         </div>
-        <div className="card-meta">
+        <div className="camper-meta">
           <span>
-            <FiStar aria-hidden="true" /> {camper.rating} ({camper.totalReviews} Reviews)
+            <BsStarFill aria-hidden="true" className="rating-icon" />
+            {camper.rating}({camper.totalReviews} Reviews)
           </span>
-          <span><FiMapPin aria-hidden="true" /> {camper.location}</span>
+          <span>
+            <BsMap aria-hidden="true" />
+            {formatLocation(camper.location)}
+          </span>
         </div>
         <p className="card-description">{camper.description}</p>
-        <div className="amenity-list" aria-label="Camper features">
-          {[camper.engine, camper.transmission, camper.form]
-            .map((amenity) => (
-              <CamperFeatureBadge
-                feature={amenity}
-                key={amenity}
-                variant="card"
-              />
-            ))}
-        </div>
+        <ul className="feature-list" aria-label="Camper features">
+          {badges.map(({ feature, icon }) => (
+            <li key={feature}>
+              <CamperFeatureBadge feature={feature} icon={icon} />
+            </li>
+          ))}
+        </ul>
         <Link
           className="button button-primary card-button"
           href={`/catalog/${camper.id}`}
@@ -63,6 +69,6 @@ export default function CamperCard({
           Show more
         </Link>
       </div>
-    </article>
+    </div>
   );
 }

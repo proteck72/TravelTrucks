@@ -32,7 +32,7 @@ export default function CamperGallery({
             className="gallery-main-image"
             fill
             loading="eager"
-            sizes="(max-width: 760px) 100vw, 640px"
+            sizes="(max-width: 900px) 100vw, 640px"
             src={activeImage}
             unoptimized
           />
@@ -44,27 +44,28 @@ export default function CamperGallery({
         </button>
 
         {images.length > 1 && (
-          <div className="gallery-thumbnails" aria-label={`${name} photos`}>
+          <ul className="gallery-thumbnails" aria-label={`${name} photos`}>
             {images.map((image, index) => (
-              <button
-                aria-label={`Show photo ${index + 1} of ${images.length}`}
-                aria-pressed={selected === index}
-                className="gallery-thumbnail"
-                key={image.id}
-                onClick={() => setSelected(index)}
-                type="button"
-              >
-                <Image
-                  alt=""
-                  fill
-                  loading={selected === index ? "eager" : "lazy"}
-                  sizes="(max-width: 760px) 25vw, 130px"
-                  src={image.thumb}
-                  unoptimized
-                />
-              </button>
+              <li key={image.id}>
+                <button
+                  aria-label={`Show photo ${index + 1} of ${images.length}`}
+                  aria-pressed={selected === index}
+                  className="gallery-thumbnail"
+                  onClick={() => setSelected(index)}
+                  type="button"
+                >
+                  <Image
+                    alt=""
+                    fill
+                    loading={selected === index ? "eager" : "lazy"}
+                    sizes="(max-width: 900px) 25vw, 136px"
+                    src={image.thumb}
+                    unoptimized
+                  />
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
 
